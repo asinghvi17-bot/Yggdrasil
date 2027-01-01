@@ -7,7 +7,6 @@ include(joinpath(YGGDRASIL_DIR, "platforms/cuda.jl"))
 name = "RMM"
 version_string = "26.08.00"
 version = VersionNumber(version_string)
-ygg_version = v"26.8.1" # New compatibility bounds for the GCC 14 runtime.
 
 sources = [
     GitSource("https://github.com/rapidsai/rmm.git",
@@ -74,7 +73,7 @@ dependencies = [
 
 for platform in platforms
     should_build_platform(triplet(platform)) || continue
-    build_tarballs(ARGS, name, ygg_version, sources, script, [platform], products, dependencies;
+    build_tarballs(ARGS, name, version, sources, script, [platform], products, dependencies;
                    # RMM requires GCC 13.3+; the GCC 13 shard is only 13.2.
                    preferred_gcc_version=v"14", julia_compat="1.12",
                    augment_platform_block=CUDA.augment, lazy_artifacts=true, dont_dlopen=true)
