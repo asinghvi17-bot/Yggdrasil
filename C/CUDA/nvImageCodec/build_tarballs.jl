@@ -83,7 +83,7 @@ fi
 platforms = vcat(CUDA.supported_platforms(; min_version=v"12.1", max_version=v"12.1.999"),
                  CUDA.supported_platforms(; min_version=v"13.0", max_version=v"13.0.999"))
 # nvTIFF's transitive nvCOMP dependency has no CUDA 12 Jetson binary.
-filter!(p -> get(p, "cuda_platform", "") != "jetson", platforms)
+filter!(p -> !haskey(p, "cuda_platform") || p["cuda_platform"] != "jetson", platforms)
 
 products = [
     # Direct CUDA driver linkage: defer loading until the consumer has a driver.
