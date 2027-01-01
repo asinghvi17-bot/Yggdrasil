@@ -48,7 +48,8 @@ cmake --build build --parallel ${nproc}
 cmake --install build
 printf '%s\n' 42d059f127b4a2aef21367930a0491de3a01bfc7 > ${prefix}/share/rmm-GIT_COMMIT
 install_license LICENSE
-install_license ${WORKSPACE}/srcdir/cccl/LICENSE
+# Preserve CCCL's license without overwriting RMM's identically named file.
+install -Dvm 644 ${WORKSPACE}/srcdir/cccl/LICENSE ${prefix}/share/licenses/RMM/CCCL-LICENSE
 install_license ${WORKSPACE}/srcdir/NVTX/LICENSE.txt
 """
 
