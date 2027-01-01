@@ -37,7 +37,7 @@ dependencies = [
 platforms = vcat(CUDA.supported_platforms(; min_version=v"12.0", max_version=v"12.0.999"),
                  CUDA.supported_platforms(; min_version=v"13.0", max_version=v"13.0.999"))
 # NVIDIA ships SBSA but no Jetson archive for nvCOMP 6.1.
-filter!(p -> get(p, "cuda_platform", "") != "jetson", platforms)
+filter!(p -> !haskey(p, "cuda_platform") || p["cuda_platform"] != "jetson", platforms)
 
 builds = []
 for platform in platforms
