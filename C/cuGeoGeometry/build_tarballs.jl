@@ -68,6 +68,8 @@ rm -rfv ${CUDA_HOME}
 
 # The backend supports only CUDA 13.x and has no CPU implementation.
 platforms = CUDA.supported_platforms(; min_version=v"13.0", max_version=v"13.0.999")
+# Record the GCC string ABI used by the C++ implementation.
+platforms = expand_cxxstring_abis(platforms)
 # Direct driver linking must not prevent importing the JLL on hosts without a GPU.
 products = [LibraryProduct("libcugeo_geometry_cuda", :libcugeo_geometry_cuda; dont_dlopen=true)]
 dependencies = [
