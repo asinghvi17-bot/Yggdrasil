@@ -128,8 +128,8 @@ for platform in platforms
     # including PTX for the newest architecture. Supply the full toolkit list to both.
     platform_script = "export cuda_archs_cmake='$(CUDA.cuda_gpu_archs_cmake(platform))'\n" *
                       "export cuda_archs='$(join(CUDA.cuda_gpu_archs(platform), ';'))'\n" * script
-    # GCC 10 accepts upstream's required C++20 language mode.
+    # Upstream uses C++20 std::barrier, first provided by GCC 11's libstdc++.
     build_tarballs(ARGS, name, version, platform_sources, platform_script, [platform], products, dependencies;
-                   julia_compat="1.10", preferred_gcc_version=v"10",
+                   julia_compat="1.10", preferred_gcc_version=v"11",
                    augment_platform_block=CUDA.augment, lazy_artifacts=true, dont_dlopen=true)
 end
