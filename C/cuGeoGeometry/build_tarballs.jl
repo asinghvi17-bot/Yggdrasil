@@ -14,10 +14,12 @@ sources = [
     GitSource("https://github.com/NVIDIA/cugeo.git", "d0a34a048af674127f75e24915722771f4b40e98"),
     # CUDA 13.0 bundles older CCCL headers than the backend's >=3.3,<4 requirement.
     GitSource("https://github.com/NVIDIA/cccl.git", "09094af138841ef521de1adbbdd18ab8b3dad47b"; tag="v3.3.0"),
+    DirectorySource("./bundled"),
 ]
 
 script = raw"""
 cd ${WORKSPACE}/srcdir/cugeo/cugeo-geometry/backends/cuda
+atomic_patch -p1 ${WORKSPACE}/srcdir/patches/aggregate-constexpr.patch
 # The rootfs CMake predates upstream's 3.28 minimum.
 apk del cmake
 export CUDA_HOME=${prefix}/cuda

@@ -1,0 +1,13 @@
+Avoid GCC 8's rejection of constexpr aggregate default-member initialization.
+https://github.com/NVIDIA/cugeo/blob/d0a34a048af674127f75e24915722771f4b40e98/cugeo-geometry/backends/cuda/src/index/selection.cpp#L14
+--- a/src/index/selection.cpp
++++ b/src/index/selection.cpp
+@@ -11,7 +11,7 @@
+                                                     const CandidateSelectionSteps& steps) {
+     using Decline = CandidateDeclineReason;
+     using Kind = CandidateIndexKind;
+-    constexpr CandidateStrategyDecision bvh{};
++    const CandidateStrategyDecision bvh{};
+     const bool dwithin = in.operation == CandidateOperationShape::ExpandedEnvelope;
+     if (in.forced != Kind::Unpruned) {
+         if (in.forced == Kind::BinaryBvh ||
