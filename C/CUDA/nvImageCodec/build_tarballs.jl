@@ -101,7 +101,7 @@ dependencies = [
     Dependency("nvTIFF_jll"; compat="0.9"),
     Dependency("nvJPEG2000_jll"; compat="0.12"),
     # The SDK supplies nvJPEG at link time; CUDA_Runtime_jll does not ship it.
-    RuntimeDependency(PackageSpec(name="CUDA_nvJPEG_jll", uuid="7c63730c-2577-580f-b948-a6b2cd803f31"); compat="0.1.0"),
+    RuntimeDependency(PackageSpec(name="CUDA_nvJPEG_jll", uuid="cf17bf72-6008-5f00-8813-21661acc38b8"); compat="0.1.0"),
     Dependency("CompilerSupportLibraries_jll"; compat="1.0.5"),
     RuntimeDependency("CUDA_Driver_jll"; compat="13.3.6 - 13"),
     # Dependencies.cmake requires zstd even with its CPU TIFF extension disabled.
