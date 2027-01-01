@@ -44,6 +44,8 @@ dependencies = [
     # Disable spdlog symbol hiding above to use the shared JLL and its external fmt.
     Dependency("spdlog_jll"; compat="1.15"),
     Dependency("Fmt_jll"; compat="11.1.1"),
+    # libgcc_s is linked directly; admit the stdlib shipped with Julia 1.6 and later.
+    Dependency("CompilerSupportLibraries_jll"; compat=">=0.3.6"),
 ]
 
 # Upstream requires C++17; GCC 7 rejects fmt 11's constexpr bigint methods in this mode.
