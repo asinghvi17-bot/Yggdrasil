@@ -46,6 +46,6 @@ dependencies = [
     Dependency("Fmt_jll"; compat="11.1.1"),
 ]
 
-# Upstream requires C++17.
+# Upstream requires C++17; GCC 7 rejects fmt 11's constexpr bigint methods in this mode.
 build_tarballs(ARGS, name, version, sources, script, platforms, products, dependencies;
-               preferred_gcc_version=v"7", julia_compat="1.6")
+               preferred_gcc_version=v"8", julia_compat="1.6")
