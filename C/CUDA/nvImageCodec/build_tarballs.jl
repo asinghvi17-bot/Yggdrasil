@@ -100,14 +100,14 @@ dependencies = [
     CUDA.required_dependencies(platforms; static_sdk=true)...,
     Dependency("nvTIFF_jll"; compat="0.9"),
     Dependency("nvJPEG2000_jll"; compat="0.12"),
+    # The SDK supplies nvJPEG at link time; CUDA_Runtime_jll does not ship it.
+    RuntimeDependency(PackageSpec(name="CUDA_nvJPEG_jll", uuid="7c63730c-2577-580f-b948-a6b2cd803f31"); compat="0.1.0"),
     Dependency("CompilerSupportLibraries_jll"; compat="1.0.5"),
     RuntimeDependency("CUDA_Driver_jll"; compat="13.3.6 - 13"),
     # Dependencies.cmake requires zstd even with its CPU TIFF extension disabled.
     BuildDependency("Zstd_jll"),
 ]
 
-# nvJPEG is linked from the SDK, but CUDA_Runtime_jll does NOT ship libnvjpeg.
-# A runtime provider is still required before this JLL can be deployed on its own.
 # nvCOMP is supplied transitively by nvTIFF_jll. CPU BMP/PNM cost no extra dependencies;
 # CPU JPEG/TIFF and OpenCV fallbacks are omitted from this cuGeo GPU distribution.
 for platform in platforms
