@@ -20,6 +20,7 @@ sources = [
 script = raw"""
 cd ${WORKSPACE}/srcdir/cugeo/cugeo-geometry/backends/cuda
 atomic_patch -p1 ${WORKSPACE}/srcdir/patches/aggregate-constexpr.patch
+atomic_patch -p1 ${WORKSPACE}/srcdir/patches/kernel-pointer-array.patch
 # The rootfs CMake predates upstream's 3.28 minimum.
 apk del cmake
 export CUDA_HOME=${prefix}/cuda
