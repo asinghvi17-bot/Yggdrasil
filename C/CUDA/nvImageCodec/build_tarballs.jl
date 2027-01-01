@@ -39,6 +39,8 @@ fi
 cd nvImageCodec
 cp -av ../NVTX/. external/NVTX/
 cp -av ../preprocessor/. external/boost/preprocessor/
+# Direct nvJPEG linkage unconditionally requests culibos, absent from CUDA 13.
+# Use upstream's nvJPEG loader with CUDA_nvJPEG_jll providing the shared library.
 cmake -B build \
     -DCMAKE_TOOLCHAIN_FILE=${CMAKE_TARGET_TOOLCHAIN} \
     -DCMAKE_BUILD_TYPE=Release \
@@ -62,7 +64,9 @@ cmake -B build \
     -DCMAKE_DISABLE_FIND_PACKAGE_JPEG=ON \
     -DCMAKE_DISABLE_FIND_PACKAGE_TIFF=ON \
     -DCMAKE_DISABLE_FIND_PACKAGE_ZLIB=ON \
-    -DWITH_DYNAMIC_LINK=OFF -DWITH_SHARED_CUDA_LIBS=ON
+    -DWITH_DYNAMIC_LINK=ON -DWITH_DYNAMIC_NVJPEG=ON \
+    -DWITH_DYNAMIC_CUDA=OFF -DWITH_DYNAMIC_NVJPEG2K=OFF -DWITH_DYNAMIC_NVTIFF=OFF \
+    -DWITH_SHARED_CUDA_LIBS=ON
 cmake --build build --parallel ${nproc}
 cmake --install build
 
