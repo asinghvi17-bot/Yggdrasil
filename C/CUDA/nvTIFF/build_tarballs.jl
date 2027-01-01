@@ -29,7 +29,8 @@ dependencies = [
     RuntimeDependency(PackageSpec(name="CUDA_Runtime_jll"); compat=CUDA.runtime_compat),
     RuntimeDependency(PackageSpec(name="CompilerSupportLibraries_jll",
                                  uuid="e66e0078-7015-5450-92f7-15fbd957f2ae"); compat="1"),
-    # nvTIFF dlopens these for JPEG 2000 and Deflate; CUDA_Runtime_jll supplies nvJPEG.
+    # nvTIFF dlopens these for JPEG, JPEG 2000, and Deflate support.
+    RuntimeDependency(PackageSpec(name="CUDA_nvJPEG_jll", uuid="7c63730c-2577-580f-b948-a6b2cd803f31"); compat="0.1.0"),
     RuntimeDependency(PackageSpec(name="nvJPEG2000_jll", uuid="186c3129-86b5-5340-972d-039588160ced"); compat="0.12"),
     RuntimeDependency(PackageSpec(name="nvCOMP_jll", uuid="f0214672-6723-5589-b8cc-41a8e1b6bbc0"); compat="6.1"),
 ]
@@ -39,7 +40,7 @@ platforms = vcat(CUDA.supported_platforms(; min_version=v"12.0", max_version=v"1
                  CUDA.supported_platforms(; min_version=v"13.0", max_version=v"13.0.999"))
 
 # The transitive nvCOMP dependency has no CUDA 12 Jetson binary.
-filter!(p -> get(p, "cuda_platform", "") != "jetson", platforms)
+filter!(p -> !haskey(p, "cuda_platform") || p["cuda_platform"] != "jetson", platforms)
 
 builds = []
 for platform in platforms
