@@ -1,7 +1,7 @@
 Link culibos only for static CUDA libraries; shared nvJPEG does not need it.
 https://github.com/NVIDIA/nvImageCodec/blob/e7a7ef0f5ef4ce6b9f4c37b6287278e8bb5df48f/extensions/nvjpeg/CMakeLists.txt#L99-L107
 https://github.com/NVIDIA/nvImageCodec/blob/e7a7ef0f5ef4ce6b9f4c37b6287278e8bb5df48f/extensions/nvtiff/CMakeLists.txt#L57-L63
-upstream issue link pending (temporary source-link exception approved by the user).
+Upstream issue: https://github.com/NVIDIA/nvImageCodec/issues/70
 --- a/extensions/nvjpeg/CMakeLists.txt
 +++ b/extensions/nvjpeg/CMakeLists.txt
 @@ -99,7 +99,10 @@
