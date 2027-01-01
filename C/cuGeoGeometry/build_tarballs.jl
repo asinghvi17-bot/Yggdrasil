@@ -73,15 +73,16 @@ products = [LibraryProduct("libcugeo_geometry_cuda", :libcugeo_geometry_cuda; do
 dependencies = [
     CUDA.required_dependencies(platforms; static_sdk=true);
     HostBuildDependency(PackageSpec(name="CMake_jll", version="3.31.9"));
-    # CMake's public ABI probe must execute a target binary.
-    HostBuildDependency("Qemu_jll"; platforms=filter(p -> arch(p) == "aarch64", platforms));
     Dependency("CompilerSupportLibraries_jll"; compat="1.0.5");
 ]
 
 for platform in platforms
     should_build_platform(triplet(platform)) || continue
     platform_sources = BinaryBuilder.AbstractSource[sources...]
+    platform_dependencies = copy(dependencies)
     if arch(platform) == "aarch64"
+        # Host dependencies match the build host, so select QEMU by target here.
+        push!(platform_dependencies, HostBuildDependency("Qemu_jll"))
         x86_platform = deepcopy(platform)
         x86_platform["arch"] = "x86_64"
         append!(platform_sources, get_sources("cuda", ["cuda_nvcc", "libnvvm"];
@@ -91,7 +92,7 @@ for platform in platforms
     # Warp reductions in the backend require SM 80 or newer.
     gpu_archs = filter(a -> parse(Int, a) >= 80, CUDA.cuda_gpu_archs(platform))
     platform_script = "export GPU_ARCHS='$(CUDA.cuda_gpu_archs_cmake(gpu_archs))'\n" * script
-    build_tarballs(ARGS, name, version, platform_sources, platform_script, [platform], products, dependencies;
+    build_tarballs(ARGS, name, version, platform_sources, platform_script, [platform], products, platform_dependencies;
                    # GCC 7 fails nvcc's aggregate structured bindings.
                    preferred_gcc_version=v"8", julia_compat="1.10",
                    augment_platform_block=CUDA.augment, lazy_artifacts=true, dont_dlopen=true)
