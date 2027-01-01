@@ -30,7 +30,7 @@ dependencies = [
     RuntimeDependency(PackageSpec(name="CompilerSupportLibraries_jll",
                                  uuid="e66e0078-7015-5450-92f7-15fbd957f2ae"); compat="1"),
     # nvTIFF dlopens these for JPEG, JPEG 2000, and Deflate support.
-    RuntimeDependency(PackageSpec(name="CUDA_nvJPEG_jll", uuid="7c63730c-2577-580f-b948-a6b2cd803f31"); compat="0.1.0"),
+    RuntimeDependency(PackageSpec(name="CUDA_nvJPEG_jll", uuid="cf17bf72-6008-5f00-8813-21661acc38b8"); compat="0.1.0"),
     RuntimeDependency(PackageSpec(name="nvJPEG2000_jll", uuid="186c3129-86b5-5340-972d-039588160ced"); compat="0.12"),
     RuntimeDependency(PackageSpec(name="nvCOMP_jll", uuid="f0214672-6723-5589-b8cc-41a8e1b6bbc0"); compat="6.1"),
 ]
