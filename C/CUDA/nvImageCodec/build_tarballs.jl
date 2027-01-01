@@ -19,6 +19,7 @@ sources = [
     GitSource("https://github.com/boostorg/preprocessor.git", "cd1b1bd03900b68505822cfa25cb16851bd6caf1"),
     FileSource("https://www.boost.org/LICENSE_1_0.txt",
                "c9bff75738922193e67fa726fa225535870d2aa1059f91452c411736284ad566"),
+    DirectorySource("./bundled"),
 ]
 
 script = raw"""
@@ -37,17 +38,16 @@ if [[ "${target}" == aarch64-* ]]; then
 fi
 
 cd nvImageCodec
+atomic_patch -p1 ${WORKSPACE}/srcdir/patches/shared-nvjpeg.patch
 cp -av ../NVTX/. external/NVTX/
 cp -av ../preprocessor/. external/boost/preprocessor/
-# Direct nvJPEG linkage unconditionally requests culibos, absent from CUDA 13.
-# Use upstream's nvJPEG loader with CUDA_nvJPEG_jll providing the shared library.
 cmake -B build \
     -DCMAKE_TOOLCHAIN_FILE=${CMAKE_TARGET_TOOLCHAIN} \
     -DCMAKE_BUILD_TYPE=Release \
     -DCMAKE_INSTALL_PREFIX=${prefix} \
     -DCMAKE_INSTALL_LIBDIR=lib \
-    -DNVIMGCODEC_INSTALL_LIBDIR=lib \
-    -DNVIMGCODEC_INSTALL_EXTENSIONS_DIR=lib/extensions \
+    -DNVIMGCODEC_INSTALL_LIBDIR=${libdir} \
+    -DNVIMGCODEC_INSTALL_EXTENSIONS_DIR=${libdir}/extensions \
     -DNVIMGCODEC_INSTALL_LD_SO_CONF=OFF \
     -DCUDAToolkit_ROOT=${prefix}/cuda \
     -DCMAKE_CUDA_COMPILER=${prefix}/cuda/bin/nvcc \
@@ -64,9 +64,7 @@ cmake -B build \
     -DCMAKE_DISABLE_FIND_PACKAGE_JPEG=ON \
     -DCMAKE_DISABLE_FIND_PACKAGE_TIFF=ON \
     -DCMAKE_DISABLE_FIND_PACKAGE_ZLIB=ON \
-    -DWITH_DYNAMIC_LINK=ON -DWITH_DYNAMIC_NVJPEG=ON \
-    -DWITH_DYNAMIC_CUDA=OFF -DWITH_DYNAMIC_NVJPEG2K=OFF -DWITH_DYNAMIC_NVTIFF=OFF \
-    -DWITH_SHARED_CUDA_LIBS=ON
+    -DWITH_DYNAMIC_LINK=OFF -DWITH_SHARED_CUDA_LIBS=ON
 cmake --build build --parallel ${nproc}
 cmake --install build
 
@@ -104,8 +102,8 @@ dependencies = [
     CUDA.required_dependencies(platforms; static_sdk=true)...,
     Dependency("nvTIFF_jll"; compat="0.9"),
     Dependency("nvJPEG2000_jll"; compat="0.12"),
-    # The SDK supplies nvJPEG at link time; CUDA_Runtime_jll does not ship it.
-    RuntimeDependency(PackageSpec(name="CUDA_nvJPEG_jll", uuid="cf17bf72-6008-5f00-8813-21661acc38b8"); compat="0.1.0"),
+    # Direct nvJPEG linkage needs a provider; CUDA_Runtime_jll does not ship it.
+    Dependency(PackageSpec(name="CUDA_nvJPEG_jll", uuid="cf17bf72-6008-5f00-8813-21661acc38b8"); compat="0.1.0"),
     Dependency("CompilerSupportLibraries_jll"; compat="1.0.5"),
     RuntimeDependency("CUDA_Driver_jll"; compat="13.3.6 - 13"),
     # Dependencies.cmake requires zstd even with its CPU TIFF extension disabled.

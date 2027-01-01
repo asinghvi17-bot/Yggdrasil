@@ -1,0 +1,32 @@
+Link culibos only for static CUDA libraries; shared nvJPEG does not need it.
+https://github.com/NVIDIA/nvImageCodec/blob/e7a7ef0f5ef4ce6b9f4c37b6287278e8bb5df48f/extensions/nvjpeg/CMakeLists.txt#L99-L107
+https://github.com/NVIDIA/nvImageCodec/blob/e7a7ef0f5ef4ce6b9f4c37b6287278e8bb5df48f/extensions/nvtiff/CMakeLists.txt#L57-L63
+upstream issue link pending (temporary source-link exception approved by the user).
+--- a/extensions/nvjpeg/CMakeLists.txt
++++ b/extensions/nvjpeg/CMakeLists.txt
+@@ -99,7 +99,10 @@
+ if(NOT WITH_DYNAMIC_NVJPEG)
+   if(UNIX)
+     target_link_libraries(${EXT_LIBRARY_NAME}
+-      PUBLIC ${CUDA_CUDART_LIB} ${CUDA_NVJPEG_LIB} CUDA::culibos)
++      PUBLIC ${CUDA_CUDART_LIB} ${CUDA_NVJPEG_LIB})
++    if(NOT WITH_SHARED_CUDA_LIBS)
++      target_link_libraries(${EXT_LIBRARY_NAME} PUBLIC CUDA::culibos)
++    endif()
+   else()
+     target_link_libraries(${EXT_LIBRARY_NAME}
+       PUBLIC ${CUDA_CUDART_LIB} CUDA::nvjpeg)
+--- a/extensions/nvtiff/CMakeLists.txt
++++ b/extensions/nvtiff/CMakeLists.txt
+@@ -56,7 +56,10 @@
+ 
+ if(NOT WITH_DYNAMIC_NVJPEG)
+   if(UNIX)
+-    target_link_libraries(${EXT_LIBRARY_NAME} PUBLIC ${CUDA_NVJPEG_LIB} CUDA::culibos)
++    target_link_libraries(${EXT_LIBRARY_NAME} PUBLIC ${CUDA_NVJPEG_LIB})
++    if(NOT WITH_SHARED_CUDA_LIBS)
++      target_link_libraries(${EXT_LIBRARY_NAME} PUBLIC CUDA::culibos)
++    endif()
+   else()
+     target_link_libraries(${EXT_LIBRARY_NAME} PUBLIC CUDA::nvjpeg)
+   endif()
