@@ -28,9 +28,13 @@ dependencies = [
     Dependency("CompilerSupportLibraries_jll"; compat="0.3.6, 0.5, 1"),
 ]
 
-# nvJPEG first ships Jetson binaries in CUDA 12.2; use one minor for all CUDA 12 targets.
-# CUDA augmentation also matches newer minors within each major.
-platforms = vcat(CUDA.supported_platforms(; min_version=v"12.2", max_version=v"12.2.999"),
+# CUDA augmentation matches newer minors within each major; use the oldest available
+# nvJPEG redistributable for each target (Jetson binaries first ship in CUDA 12.2).
+platforms = CUDA.supported_platforms(; min_version=v"12.0", max_version=v"12.0.999")
+filter!(p -> !haskey(p, "cuda_platform") || p["cuda_platform"] != "jetson", platforms)
+jetson_platforms = CUDA.supported_platforms(; min_version=v"12.2", max_version=v"12.2.999")
+filter!(p -> haskey(p, "cuda_platform") && p["cuda_platform"] == "jetson", jetson_platforms)
+platforms = vcat(platforms, jetson_platforms,
                  CUDA.supported_platforms(; min_version=v"13.0", max_version=v"13.0.999"))
 
 builds = []
