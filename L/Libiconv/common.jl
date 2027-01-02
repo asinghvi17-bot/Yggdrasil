@@ -1,8 +1,7 @@
 using BinaryBuilder2
 
-# Library-only libiconv omits the GPL program, documentation and translations.
-name = "iconv_nogpl"
 version = v"1.18.0"
+julia_compat = "1.6"
 
 tarball = "libiconv-$(version.major).$(version.minor).tar.gz"
 sources = [
@@ -13,9 +12,15 @@ sources = [
                   "3b08f5f4f9b4eb82f151a7040bfd6fe6c6fb922efe4b1659c66ea933276965e8"),
 ]
 
-script = "VERSION=$(version.major).$(version.minor)\n" * raw"""
+function script(; gpl=true)
+    "VERSION=$(version.major).$(version.minor)\n" * raw"""
 cd ${WORKSPACE}/srcdir/libiconv-*
 ./configure --prefix=${prefix} --build=${MACHTYPE} --host=${target} --enable-static --enable-extra-encodings
+""" * (gpl ? raw"""
+make -j${nproc}
+make install
+
+""" : raw"""
 make -C libcharset -j${nproc}
 make -C libcharset install
 make lib/localcharset.h
@@ -26,6 +31,7 @@ install -Dvm 644 include/iconv.h.inst ${includedir}/iconv.h
 # An explicit license directory prevents BB2 from automatically collecting GPL COPYING.
 install_license COPYING.LIB
 
+""") * raw"""
 # libiconv doesn't install a pkg-config file.  `libdir` is `lib` on Windows too, since
 # that is where the import libraries the linker needs are.
 mkdir -p "${prefix}/lib/pkgconfig"
@@ -46,6 +52,7 @@ Libs: -L\${libdir} -liconv
 Cflags: -I\${includedir}
 EOF
 """
+end
 
 platforms = supported_platforms()
 
@@ -53,13 +60,3 @@ products = [
     LibraryProduct("libcharset", :libcharset),
     LibraryProduct("libiconv", :libiconv),
 ]
-
-build_tarballs(;
-    src_name = name,
-    src_version = version,
-    sources,
-    script,
-    platforms,
-    products,
-    julia_compat = "1.6",
-)
